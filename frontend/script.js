@@ -234,12 +234,7 @@ function renderProjects(projects, grid, isFallback = false) {
             </div>
         `;
         
-        if (isFallback) {
-            const notice = document.createElement('div');
-            notice.className = 'project-fallback-notice';
-            notice.textContent = 'Loaded locally because the backend is not available.';
-            card.appendChild(notice);
-        }
+        // no visual fallback notice when loading local projects
         
         grid.appendChild(card);
     });
