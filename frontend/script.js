@@ -131,6 +131,41 @@ function revealOnScroll() {
     });
 }
 
+const fallbackProjects = [
+  {
+    title: "Web Crawler - Automated Data Collection System",
+    description: "Developed a Web Crawler to automatically explore websites, collect web links, and process structured data using traversal algorithms.",
+    techStack: ["Python", "Algorithms", "Web Scraping"],
+    githubLink: "",
+    demoLink: "",
+    category: "Web"
+  },
+  {
+    title: "Crop Advisory System - Smart Agriculture Assistant",
+    description: "Built a Crop Advisory System that provides crop recommendations using data analysis and rule-based decision-making techniques.",
+    techStack: ["Python", "Data Analysis", "AI"],
+    githubLink: "",
+    demoLink: "",
+    category: "AI"
+  },
+  {
+    title: "CryPto Banking - Secure Digital Banking Platform",
+    description: "Developed a modern digital banking platform with secure transactions, finance management, and user-friendly banking features.",
+    techStack: ["React", "JavaScript", "Firebase"],
+    githubLink: "",
+    demoLink: "",
+    category: "FinTech"
+  },
+  {
+    title: "Nivora - AI Powered Women Health Guidance Platform",
+    description: "Built an AI-based platform providing anonymous health guidance and emotional support for women.",
+    techStack: ["HTML", "Node.js", "AI"],
+    githubLink: "",
+    demoLink: "",
+    category: "Healthcare AI"
+  },
+];
+
 // Add reveal class to sections
 document.querySelectorAll('.skill-category, .project-card, .cert-card, .exp-card, .timeline-item, .stat-card').forEach(el => {
     el.classList.add('reveal');
@@ -157,56 +192,63 @@ async function loadProjects() {
         const response = await fetch('/api/projects');
         const projects = await response.json();
         
-        grid.innerHTML = '';
-        
-        projects.forEach(project => {
-            const card = document.createElement('div');
-            card.classList.add('project-card', 'reveal');
-            
-            const techTags = project.techStack.map(tech => 
-                `<span class="tech-tag">${tech}</span>`
-            ).join('');
-            
-            const githubBtn = project.githubLink 
-                ? `<a href="${project.githubLink}" target="_blank" class="project-link github">
-                    <i class="fab fa-github"></i> GitHub
-                   </a>` 
-                : `<span class="project-link github" style="opacity:0.4;cursor:default">
-                    <i class="fab fa-github"></i> GitHub
-                   </span>`;
-            
-            const demoBtn = project.demoLink 
-                ? `<a href="${project.demoLink}" target="_blank" class="project-link demo">
-                    <i class="fas fa-external-link-alt"></i> Demo
-                   </a>` 
-                : '';
-            
-            card.innerHTML = `
-                <span class="project-category">${project.category}</span>
-                <h3>${project.title}</h3>
-                <p>${project.description}</p>
-                <div class="project-tech">${techTags}</div>
-                <div class="project-links">
-                    ${githubBtn}
-                    ${demoBtn}
-                </div>
-            `;
-            
-            grid.appendChild(card);
-        });
-        
-        revealOnScroll();
-        
+        renderProjects(projects, grid);
     } catch (error) {
-        grid.innerHTML = `
-            <div class="loading">
-                <p>⚠️ Could not load projects. Please make sure the server is running.</p>
-            </div>
-        `;
+        renderProjects(fallbackProjects, grid, true);
     }
 }
 
+function renderProjects(projects, grid, isFallback = false) {
+    grid.innerHTML = '';
+    
+    projects.forEach(project => {
+        const card = document.createElement('div');
+        card.classList.add('project-card', 'reveal');
+        
+        const techTags = project.techStack.map(tech => 
+            `<span class="tech-tag">${tech}</span>`
+        ).join('');
+        
+        const githubBtn = project.githubLink 
+            ? `<a href="${project.githubLink}" target="_blank" class="project-link github">
+                <i class="fab fa-github"></i> GitHub
+               </a>` 
+            : `<span class="project-link github" style="opacity:0.4;cursor:default">
+                <i class="fab fa-github"></i> GitHub
+               </span>`;
+        
+        const demoBtn = project.demoLink 
+            ? `<a href="${project.demoLink}" target="_blank" class="project-link demo">
+                <i class="fas fa-external-link-alt"></i> Demo
+               </a>` 
+            : '';
+        
+        card.innerHTML = `
+            <span class="project-category">${project.category}</span>
+            <h3>${project.title}</h3>
+            <p>${project.description}</p>
+            <div class="project-tech">${techTags}</div>
+            <div class="project-links">
+                ${githubBtn}
+                ${demoBtn}
+            </div>
+        `;
+        
+        if (isFallback) {
+            const notice = document.createElement('div');
+            notice.className = 'project-fallback-notice';
+            notice.textContent = 'Loaded locally because the backend is not available.';
+            card.appendChild(notice);
+        }
+        
+        grid.appendChild(card);
+    });
+    
+    revealOnScroll();
+}
+
 // ===== CONTACT FORM =====
+
 const contactForm = document.getElementById('contactForm');
 const formStatus = document.getElementById('formStatus');
 
